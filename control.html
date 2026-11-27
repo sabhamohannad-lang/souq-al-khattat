@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1f4d3a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="تحكم السوق">
+<link rel="manifest" href="control.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>تحكم سوق الخطّاط</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@600;700&family=Noto+Kufi+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--green:#1f4d3a;--green2:#2b6a4f;--gold:#d8b25a;--cream:#f4ead3;--paper:#fffaf0;--ink:#2a1d14;--red:#b3201c;--muted:#7a6a55}
+  *{box-sizing:border-box;min-width:0}
+  body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.5 'Noto Kufi Arabic','Amiri',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+  header{position:sticky;top:0;z-index:5;background:var(--green);color:#f6e3a8;padding:14px 16px;display:flex;align-items:center;gap:10px;border-bottom:4px solid var(--gold)}
+  header h1{margin:0;font:700 21px/1.2 'Reem Kufi',sans-serif;flex:1}
+  .pill{font-size:13px;padding:5px 11px;border-radius:99px;background:#163a2b;white-space:nowrap}
+  .pill.ok{background:#2f8a52;color:#fff}.pill.wait{background:#b8862b;color:#fff}.pill.bad{background:var(--red);color:#fff}
+  main{max-width:560px;margin:0 auto;padding:14px 12px 60px;display:grid;gap:12px}
+  .card{background:var(--paper);border:2px solid #e3d2ad;border-radius:16px;padding:14px}
+  .card h2{margin:0 0 10px;font:700 17px 'Reem Kufi',sans-serif;color:var(--green)}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  input[type=text],input[type=password],input[type=tel]{flex:1;min-width:140px;font:inherit;font-size:16px;padding:11px 12px;border:2px solid #d9c49a;border-radius:12px;background:#fff;color:var(--ink)}
+  input:focus,button:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+  button,.btn{font:inherit;font-weight:600;font-size:15px;min-height:46px;padding:10px 14px;border:0;border-radius:12px;background:var(--green);color:#fff;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+  button:active,.btn:active{transform:scale(.97)}
+  .gold{background:linear-gradient(#f0cf78,#c2932f);color:var(--ink)}
+  .ghost{background:#efe3c6;color:var(--ink)}
+  .danger{background:var(--red)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+  .stat{background:#f6ecd4;border-radius:12px;padding:8px;text-align:center}
+  .stat b{display:block;font-size:22px;color:var(--green)}
+  .stat span{font-size:12px;color:var(--muted)}
+  .note{font-size:13px;color:var(--muted);margin:8px 0 0}
+  .err{font-size:13px;color:var(--red);margin:6px 0 0;word-break:break-word}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .chip{min-height:38px;padding:6px 12px;font-size:14px;background:#efe3c6;color:var(--ink);border-radius:99px}
+  label.sl{display:grid;grid-template-columns:5.5em 1fr 3em;align-items:center;gap:8px;margin:8px 0}
+  input[type=range]{width:100%;accent-color:var(--green);height:30px}
+  .val{text-align:center;font-variant-numeric:tabular-nums;font-size:14px}
+  ul.log{list-style:none;margin:0;padding:0;max-height:260px;overflow:auto;font-size:14px}
+  ul.log li{padding:7px 2px;border-bottom:1px dashed #e3d2ad;display:flex;justify-content:space-between;gap:8px}
+  ul.log time{color:var(--muted);font-size:12px;white-space:nowrap}
+  #gate{position:fixed;inset:0;background:var(--green);display:none;align-items:center;justify-content:center;padding:20px;z-index:20}
+  #gate .box{background:var(--paper);border-radius:20px;padding:22px;width:min(380px,100%);text-align:center;border:4px solid var(--gold)}
+  #gate img{width:84px;height:84px;border-radius:20px}
+  #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;font-size:14px;transition:transform .25s;z-index:30;max-width:92vw}
+  #toast.show{transform:translateX(-50%) translateY(0)}
+  .confirm{display:none;margin-top:8px;padding:10px;border-radius:12px;background:#fbe9e7}
+  @media (prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<header><h1>🕌 تحكم سوق الخطّاط</h1><span id="pill" class="pill">…</span></header>
+
+<div id="gate"><div class="box">
+  <img src="icon-192.png" alt="">
+  <h2 style="font:700 20px 'Reem Kufi';color:var(--green);margin:10px 0">اكتب رمز التحكم</h2>
+  <p class="note" style="margin:0 0 12px">نفس الرمز اللي حطّيته بـ CONTROL_PIN</p>
+  <form id="pinForm" class="row"><input id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="الرمز"><button>دخول</button></form>
+  <p id="pinErr" class="err"></p>
+</div></div>
+
+<main>
+  <section class="card">
+    <h2>📡 البث</h2>
+    <form id="connForm" class="row">
+      <input id="user" type="text" placeholder="اسم حسابك بتيك توك (بدون @)" autocapitalize="off" autocomplete="off" spellcheck="false" dir="ltr">
+      <button class="gold">اتصل</button>
+    </form>
+    <div class="row" style="margin-top:8px"><button id="disc" class="ghost" type="button">افصل</button></div>
+    <p id="liveText" class="note"></p>
+    <p id="liveErr" class="err"></p>
+    <div class="stats">
+      <div class="stat"><b id="sGifts">0</b><span>هدايا</span></div>
+      <div class="stat"><b id="sViewers">0</b><span>مشاهدين</span></div>
+      <div class="stat"><b id="sScreens">0</b><span>شاشات بث مفتوحة</span></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>📺 شاشة البث</h2>
+    <div class="grid2">
+      <a class="btn gold" href="/" target="_blank" rel="noopener">افتح شاشة البث</a>
+      <button id="copy" class="ghost" type="button">انسخ الرابط</button>
+    </div>
+    <p class="note">على الموبايل اللي رح تبث منه: افتح الشاشة، وضيفها عالشاشة الرئيسية، وكبس عليها مرة لحتى يشتغل الصوت والشاشة الكاملة.</p>
+  </section>
+
+  <section class="card">
+    <h2>🧪 جرّب</h2>
+    <input id="tname" type="text" placeholder="اسم (اختياري)">
+    <div class="grid2" style="margin-top:8px">
+      <button data-test="gift">🌹 وردة</button>
+      <button data-test="brass" class="ghost">🟫 نحاسي (10)</button>
+      <button data-test="gold" class="gold">✨ ذهبي (100)</button>
+      <button data-test="member" class="ghost">👋 زائر</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>💬 خلّي الخطّاط يحكي</h2>
+    <form id="sayForm" class="row"><input id="say" type="text" maxlength="60" placeholder="اكتب شي…"><button>قول</button></form>
+    <div class="chips" id="chips"></div>
+  </section>
+
+  <section class="card">
+    <h2>🎵 الصوت والسرعة</h2>
+    <label class="sl"><span>الموسيقى</span><input id="music" type="range" min="0" max="1" step="0.05"><span class="val" id="vMusic"></span></label>
+    <label class="sl"><span>المؤثرات</span><input id="sfx" type="range" min="0" max="1" step="0.05"><span class="val" id="vSfx"></span></label>
+    <label class="sl"><span>سرعة الرسم</span><input id="speed" type="range" min="0.5" max="3" step="0.1"><span class="val" id="vSpeed"></span></label>
+  </section>
+
+  <section class="card">
+    <h2>🖼️ المعرض</h2>
+    <button id="reset" class="ghost" type="button">فضّي المعرض</button>
+    <div class="confirm" id="confirm">متأكد؟ اللوحات المعلّقة رح تنشال.
+      <div class="row" style="margin-top:8px"><button id="yes" class="danger" type="button">إي، فضّي</button><button id="no" class="ghost" type="button">لا</button></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>📜 آخر الأحداث</h2>
+    <ul class="log" id="log"><li>لسا ما في شي</li></ul>
+  </section>
+</main>
+<div id="toast"></div>
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const SAY_CHIPS = ['يا هلا فيكن! 👋', 'ابعتولي وردة وبرسمكن 🌹', 'شكراً عالفولو ❤', 'لا تنسوا اللايك!', 'مين بدو لوحة ذهبية؟ ✨', 'نوّرتوا السوق!'];
+  let pin = ''; try { pin = localStorage.getItem('souq_pin') || ''; } catch (e) { }
+  let first = true, sliderTimer = null, touching = false;
+
+  function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 1800); }
+  async function api(path, body) {
+    const r = await fetch('/api/' + path, { method: body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json', 'x-pin': pin }, body: body ? JSON.stringify(body) : undefined, cache: 'no-store' });
+    if (r.status === 401) { showGate(); throw new Error('pin'); }
+    return r.json();
+  }
+  function showGate(msg) { $('gate').style.display = 'flex'; $('pinErr').textContent = msg || (pin ? 'الرمز غلط' : ''); }
+
+  const STATE = {
+    idle: ['مو متصل', '', 'اكتب اسم حسابك وكبس "اتصل".'],
+    connecting: ['عم يتصل…', 'wait', 'عم يدور على البث تبعك…'],
+    connected: ['متصل ✅', 'ok', 'الهدايا عم توصل لشاشة البث.'],
+    offline: ['ناطر البث', 'wait', 'البث مو شغّال لسا. أول ما تفتح لايف، بيتصل لحاله (كل 20 ثانية بيجرّب).'],
+    error: ['في مشكلة', 'bad', ''],
+  };
+  function render(s) {
+    const st = STATE[s.live.state] || STATE.idle;
+    $('pill').textContent = st[0]; $('pill').className = 'pill ' + st[1];
+    $('liveText').textContent = (s.live.username ? '@' + s.live.username + ' — ' : '') + st[2];
+    $('liveErr').textContent = s.live.state !== 'connected' && s.live.error ? 'السبب: ' + s.live.error : '';
+    $('sGifts').textContent = s.stats.gifts; $('sViewers').textContent = s.stats.viewers; $('sScreens').textContent = s.stats.screens;
+    if (first) {
+      first = false;
+      if (s.live.username) $('user').value = s.live.username;
+      $('music').value = s.settings.music; $('sfx').value = s.settings.sfx; $('speed').value = s.settings.speed; showVals();
+    }
+    const log = $('log'); log.innerHTML = '';
+    if (!s.recent.length) { const li = document.createElement('li'); li.textContent = 'لسا ما في شي'; log.append(li); }
+    for (const r of s.recent) {
+      const li = document.createElement('li'), sp = document.createElement('span'), tm = document.createElement('time');
+      sp.textContent = r.line; tm.textContent = new Date(r.t).toLocaleTimeString('ar', { hour: '2-digit', minute: '2-digit' });
+      li.append(sp, tm); log.append(li);
+    }
+  }
+  async function poll() {
+    if (document.hidden) return;
+    try { const s = await api('status'); $('gate').style.display = 'none'; render(s); }
+    catch (e) { if (e.message !== 'pin') { $('pill').textContent = 'السيرفر نايم… عم يصحى'; $('pill').className = 'pill wait'; } }
+  }
+  function showVals() {
+    $('vMusic').textContent = Math.round($('music').value * 100) + '%';
+    $('vSfx').textContent = Math.round($('sfx').value * 100) + '%';
+    $('vSpeed').textContent = (+$('speed').value).toFixed(1) + '×';
+  }
+
+  $('pinForm').addEventListener('submit', e => { e.preventDefault(); pin = $('pin').value.trim(); try { localStorage.setItem('souq_pin', pin); } catch (err) { } first = true; poll(); });
+  $('connForm').addEventListener('submit', async e => { e.preventDefault(); const u = $('user').value.trim().replace(/^@/, ''); if (!u) return toast('اكتب اسم الحساب'); await api('connect', { username: u }); toast('عم يتصل بـ @' + u); poll(); });
+  $('disc').addEventListener('click', async () => { await api('disconnect', {}); toast('انفصل'); poll(); });
+  $('copy').addEventListener('click', async () => { const link = location.origin + '/'; try { await navigator.clipboard.writeText(link); toast('انتسخ الرابط ✔'); } catch (e) { toast(link); } });
+  document.querySelectorAll('[data-test]').forEach(b => b.addEventListener('click', async () => { await api('test', { kind: b.dataset.test, name: $('tname').value }); toast('انبعتت ✔'); }));
+  $('sayForm').addEventListener('submit', async e => { e.preventDefault(); const t = $('say').value.trim(); if (!t) return; await api('say', { text: t }); $('say').value = ''; toast('الخطّاط حكاها ✔'); });
+  for (const c of SAY_CHIPS) { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = c; b.addEventListener('click', async () => { await api('say', { text: c }); toast('✔'); }); $('chips').append(b); }
+  for (const id of ['music', 'sfx', 'speed']) $(id).addEventListener('input', () => {
+    showVals(); clearTimeout(sliderTimer);
+    sliderTimer = setTimeout(() => api('settings', { music: +$('music').value, sfx: +$('sfx').value, speed: +$('speed').value }), 250);
+  });
+  $('reset').addEventListener('click', () => { $('confirm').style.display = 'block'; });
+  $('no').addEventListener('click', () => { $('confirm').style.display = 'none'; });
+  $('yes').addEventListener('click', async () => { await api('reset', {}); $('confirm').style.display = 'none'; toast('فضي المعرض ✔'); });
+
+  poll(); setInterval(poll, 3000);
+  document.addEventListener('visibilitychange', poll);
+}
+</script>
+</body>
+</html>

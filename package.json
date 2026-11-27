@@ -1,0 +1,16 @@
+{
+  "name": "souq-al-khattat-live",
+  "version": "1.0.0",
+  "description": "TikTok LIVE interactive overlay: a Damascus souq calligrapher draws gifters' profile pictures with Arabic letters",
+  "type": "module",
+  "main": "server.mjs",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "tiktok-live-connector": "^2.0.0"
+  }
+}

@@ -1,0 +1,17 @@
+# Render Blueprint — سوق الخطّاط
+# Render رح يسألك عن TIKTOK_USERNAME و CONTROL_PIN وقت الإنشاء
+services:
+  - type: web
+    name: souq-al-khattat
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.mjs
+    healthCheckPath: /health
+    envVars:
+      - key: TIKTOK_USERNAME
+        sync: false
+      - key: CONTROL_PIN
+        sync: false
+      - key: EULER_API_KEY
+        sync: false

@@ -1,0 +1,8 @@
+{
+  "tiktokUsername": "",
+  "port": 8080,
+  "eulerApiKey": "",
+  "controlPin": "",
+  "minCoins": 1,
+  "retrySeconds": 20
+}
